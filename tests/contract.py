@@ -143,6 +143,23 @@ class Contract(unittest.TestCase):
                 time.sleep(0.05)
             self.fail(str(r))
 
+        def resume_when_healthy():
+            # A terminal action result and the next healthy sensor tick are
+            # independent events. Never retry through isolation or a new session.
+            deadline = time.monotonic() + 6.0
+            while True:
+                snapshot = call()
+                self.assertEqual(snapshot.session_id, session)
+                self.assertEqual(snapshot.state, "PAUSED")
+                reply = call("resume")
+                if reply.code == "OK":
+                    self.assertEqual(reply.state, "READY")
+                    return
+                self.assertEqual(reply.code, "BLOCKED")
+                if time.monotonic() >= deadline:
+                    self.fail(f"Still blocked after health deadline: {snapshot}")
+                time.sleep(0.05)
+
         try:
             session = wait("READY").session_id
             self.assertTrue(rx)
@@ -155,20 +172,19 @@ class Contract(unittest.TestCase):
             self.assertEqual(wait("FINISHED", "ok").result, "SUCCEEDED")
             call("submit", "rejected", 2)
             self.assertEqual(wait("FINISHED", "rejected").reason, "REJECTED")
-            self.assertEqual(call("resume").code, "OK")
+            resume_when_healthy()
             call("submit", "timeout", 3, 0.35)
             self.assertEqual(wait("FINISHED", "timeout").reason, "TIMEOUT")
-            self.assertEqual(call("resume").code, "OK")
+            resume_when_healthy()
             call("submit", "late", 5)
             self.assertEqual(wait("FINISHED", "late").reason, "NO_RESPONSE")
-            self.assertEqual(call("resume").code, "OK")
+            resume_when_healthy()
             call("submit", "clock", 6, 60.0)
             wait("ACTIVE", "clock")
             freeze.set()
             self.assertEqual(wait("FINISHED", "clock").reason, "CLOCK_STOP")
             freeze.clear()
-            time.sleep(0.4)
-            self.assertEqual(call("resume").code, "OK")
+            resume_when_healthy()
             call("submit", "stuck", 4)
             wait("ACTIVE", "stuck")
             call("submit", "next")
