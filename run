@@ -1,0 +1,60 @@
+#!/bin/bash
+set -e
+cd "$(dirname "$0")"
+R=$PWD/.runtime
+MINIFORGE_ROOT=${MINIFORGE_ROOT:-"$HOME/miniforge3"}
+mkdir -p "$R"/{home,tmp}
+export HOME=$R/home TMPDIR=$R/tmp XDG_CACHE_HOME=$R/home/.cache
+export PATH=/usr/bin:/bin:/usr/sbin
+unset CONDA_SHLVL PYTHONPATH CONDA_PREFIX CONDA_DEFAULT_ENV
+USERSPACE_ROS=0
+if [[ -d $R/root/opt/ros && ! -f /opt/ros/jazzy/setup.bash ]]; then
+  if unshare -Urm true 2>/dev/null; then
+    exec unshare -Urm -- bash -ec '
+      mount -t overlay overlay -o ro,lowerdir="$PWD/.runtime/root/usr:/usr" /usr
+      mount --bind "$PWD/.runtime/root/opt" /opt
+      exec ./run "$@"
+    ' bash "$@"
+  else
+    USERSPACE_ROS=1
+  fi
+fi
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LP_NUM_THREADS=2 CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2
+export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-61} ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST GZ_PARTITION=ros_m1_61 GZ_IP=127.0.0.1
+export MATPLOTLIBRC=$R/root/etc/matplotlibrc
+export ROS_LOG_DIR=$R/ros_logs
+if [[ $USERSPACE_ROS -eq 1 ]]; then
+  export ROS_ROOT=$R/root/opt/ros/jazzy
+  USR_ROOT=$R/root/usr
+  export PATH="$ROS_ROOT/bin:$USR_ROOT/bin:/usr/bin:/bin:/usr/sbin"
+  [[ -d ${MINIFORGE_ROOT}/envs/ros2-m1/bin ]] && export PATH="$PATH:${MINIFORGE_ROOT}/envs/ros2-m1/bin"
+  export AMENT_PREFIX_PATH="$ROS_ROOT"
+  export CMAKE_PREFIX_PATH="$ROS_ROOT:$USR_ROOT"
+  export PKG_CONFIG_PATH="$ROS_ROOT/lib/pkgconfig:$USR_ROOT/lib/x86_64-linux-gnu/pkgconfig:$USR_ROOT/share/pkgconfig"
+  export PYTHONPATH="$PWD:$USR_ROOT/lib/python3/dist-packages:$ROS_ROOT/lib/python3.12/site-packages"
+  export LD_LIBRARY_PATH="$ROS_ROOT/lib:$ROS_ROOT/lib/x86_64-linux-gnu:$USR_ROOT/lib/x86_64-linux-gnu:$USR_ROOT/lib/x86_64-linux-gnu/blas:$USR_ROOT/lib/x86_64-linux-gnu/lapack:$USR_ROOT/lib/x86_64-linux-gnu/openblas-pthread"
+  export CPLUS_INCLUDE_PATH="$USR_ROOT/include:$USR_ROOT/include/x86_64-linux-gnu"
+  export C_INCLUDE_PATH="$USR_ROOT/include:$USR_ROOT/include/x86_64-linux-gnu"
+  export LIBRARY_PATH="/usr/lib/x86_64-linux-gnu:$USR_ROOT/lib/x86_64-linux-gnu"
+  export QT_PLUGIN_PATH="$USR_ROOT/lib/x86_64-linux-gnu/qt5/plugins:/usr/lib/x86_64-linux-gnu/qt5/plugins"
+  export QML2_IMPORT_PATH="$USR_ROOT/lib/x86_64-linux-gnu/qt5/qml:/usr/lib/x86_64-linux-gnu/qt5/qml"
+  export RUBYLIB="$USR_ROOT/lib/ruby/3.2.0:$USR_ROOT/lib/x86_64-linux-gnu/ruby/3.2.0:$USR_ROOT/lib/ruby/vendor_ruby:$USR_ROOT/lib/x86_64-linux-gnu/ruby/vendor_ruby"
+  export ROS_DISTRO=jazzy ROS_VERSION=2 ROS_PYTHON_VERSION=3
+  export COLCON_PYTHON_EXECUTABLE=/usr/bin/python3
+  export USERSPACE_ROS=1
+  export MPLCONFIGDIR="$R/home/.config/matplotlib"
+  export MATPLOTLIBDATA="$USR_ROOT/share/matplotlib/mpl-data"
+  export MATPLOTLIBRC="$USR_ROOT/share/matplotlib/mpl-data/matplotlibrc"
+  source "$ROS_ROOT/setup.bash"
+  if [[ -e install/local_setup.bash ]]; then source install/local_setup.bash; fi
+  exec nice -n 10 taskset -c 4-9 /usr/bin/python3 tools/guard.py "$@"
+else
+  if [[ -d ${MINIFORGE_ROOT}/envs/ros2-m1 ]]; then
+    source "${MINIFORGE_ROOT}/etc/profile.d/conda.sh"
+    conda activate "${MINIFORGE_ROOT}/envs/ros2-m1"
+  fi
+  export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu/blas:/usr/lib/x86_64-linux-gnu/lapack:/usr/lib/x86_64-linux-gnu/blas64:/usr/lib/x86_64-linux-gnu/openblas-pthread
+  source /opt/ros/jazzy/setup.bash
+  if [[ -e install/local_setup.bash ]]; then source install/local_setup.bash; fi
+  exec nice -n 10 taskset -c 4-9 python3 tools/guard.py "$@"
+fi

@@ -1,0 +1,5 @@
+scenario,variant,n,successes,success_rate,contacts,contact_rate,timeouts,efficiency_success,efficiency_all,paired_success,median_s,p95_s,exposed,resumed,no_progress_10s,censored
+S1,A,5,4,0.8,0,0.0,0,1.0,0.8,2,9.0015,9.972150000000001,0,0,0,0
+S1,B,5,3,0.6,0,0.0,0,0.9728132072521367,0.583687924351282,2,9.48,10.883999999999999,0,0,0,0
+S4,A,5,0,0.0,0,0.0,0,,0.0,0,,,5,0,0,5
+S4,B,5,0,0.0,0,0.0,0,,0.0,0,,,5,0,0,5

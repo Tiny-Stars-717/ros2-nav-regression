@@ -1,0 +1,3 @@
+run_id: dispatch-001
+goal: [1.55, 0.88, 0.0]
+timeout_s: 90.0

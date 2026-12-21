@@ -1,0 +1,7 @@
+case,initial_error_m,contacts,filtered,first_hit_s,first_body
+safe0,4.566999999955357e-06,0,4130,,
+safe1,4.567000000066379e-06,0,4154,,
+safe2,4.567000000094135e-06,0,4130,,
+impact0,4.566999999955357e-06,772,6850,3.159,turtlebot3_waffle::camera_link::collision
+impact1,4.343999999711912e-06,891,6722,2.694,turtlebot3_waffle::camera_link::collision
+impact2,4.344000000156001e-06,1002,6722,2.361,turtlebot3_waffle::camera_link::collision

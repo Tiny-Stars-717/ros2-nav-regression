@@ -1,0 +1,48 @@
+name: Jazzy contracts
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base-noble
+    defaults:
+      run:
+        shell: bash
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 2
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Resolve dependencies
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          apt-get -o Acquire::Retries=3 update
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+            build-essential cmake python3-colcon-common-extensions nlohmann-json3-dev \
+            ros-jazzy-launch-testing-ros ros-jazzy-ament-cmake-gtest ros-jazzy-nav2-msgs \
+            ros-jazzy-ros-gz-interfaces ros-jazzy-diagnostic-msgs ros-jazzy-nav-msgs \
+            python3-pytest python3-pandas python3-scipy python3-pil
+      - name: Compile interfaces and C++ nodes
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          tools/build
+      - name: ROS contracts and recovery
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/local_setup.bash
+          export TMPDIR="$RUNNER_TEMP"
+          tools/verify
+      - name: Verify archived simulation trajectories
+        run: |
+          python3 -m pytest -q tests/test_reports.py tests/test_isolation.py tests/test_perf_metrics.py tests/test_full.py
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results
+          path: |
+            build/**/test_results/
+            log/latest_test/

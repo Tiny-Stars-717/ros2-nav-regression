@@ -1,0 +1,6 @@
+#!/bin/bash
+EXTRA=()
+if [[ "${USERSPACE_ROS:-0}" -eq 1 && -f /usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0 ]]; then
+  EXTRA+=(-DPython3_LIBRARY=/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0)
+fi
+exec colcon build --base-paths src --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release "${EXTRA[@]}"

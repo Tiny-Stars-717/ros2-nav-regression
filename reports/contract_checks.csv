@@ -1,0 +1,11 @@
+group,run_id,attempt,commit,world,status,reason,goal_error_m,contact,blackout_start_s,blackout_end_s,raw_bag,scan_bag,drops,injection_ok
+release,S1-100-A,1,c64e06073a31d7c5ee2611af34a8ad094a314122,aisle,success,,0.23142504977346928,False,,,5,5,0,True
+release,S1-100-B,1,c64e06073a31d7c5ee2611af34a8ad094a314122,aisle,success,,0.13237223273111806,False,,,5,5,0,True
+release,S2-100-A,1,c64e06073a31d7c5ee2611af34a8ad094a314122,door,success,,0.10062191539037113,False,,,5,5,0,True
+release,S2-100-B,1,c64e06073a31d7c5ee2611af34a8ad094a314122,door,success,,0.16173407403562803,False,,,5,5,0,True
+release,S3-100-A,1,c64e06073a31d7c5ee2611af34a8ad094a314122,aisle,success,,0.15495254912709797,False,,,5,5,0,True
+release,S3-100-B,1,c64e06073a31d7c5ee2611af34a8ad094a314122,aisle,success,,0.09177562565536593,False,,,5,5,0,True
+release,S4-100-A,1,c64e06073a31d7c5ee2611af34a8ad094a314122,aisle,success,,0.1492964466152858,False,3.0,4.0,5,0,5,True
+release,S4-100-B,1,c64e06073a31d7c5ee2611af34a8ad094a314122,aisle,success,,0.17918384713319319,False,3.0,4.0,5,0,5,True
+smoke,S1-100-A,1,c64e06073a31d7c5ee2611af34a8ad094a314122,aisle,success,,0.20899162415204475,False,,,5,5,0,True
+smoke,S4-100-B,1,c64e06073a31d7c5ee2611af34a8ad094a314122,aisle,success,,0.18124348346511826,False,1.5,2.3,4,0,4,True

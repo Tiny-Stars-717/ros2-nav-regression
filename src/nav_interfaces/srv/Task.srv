@@ -1,0 +1,18 @@
+string session_id
+string task_id
+string map_id
+string frame_id
+float64 x
+float64 y
+float64 yaw
+float64 timeout_s
+---
+string code
+string state
+string reason
+string result
+string session_id
+int32 ahead
+float64 remaining
+float64 updated
+uint64 sequence

@@ -1,0 +1,11 @@
+#!/bin/bash
+set -e
+colcon test --base-paths src --executor sequential --return-code-on-test-failure
+colcon test-result --verbose
+ROS_DOMAIN_ID=96 launch_test tests/contract.py
+ROS_DOMAIN_ID=97 launch_test tests/test_recovery.py
+ROS_DOMAIN_ID=98 launch_test tests/test_faults.py
+ROS_DOMAIN_ID=99 python3 tests/restart.py
+ROS_DOMAIN_ID=100 launch_test tests/blackout.py
+ROS_DOMAIN_ID=101 launch_test tests/delay_clock.py
+ROS_DOMAIN_ID=102 python3 -m pytest -q tests/test_startup.py
