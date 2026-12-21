@@ -8,7 +8,7 @@
 
 **关键结果**　160 个有效仿真回合中，Nav2 返回成功 160 次，独立真值判分通过 151 次（94.38%）。9 次终点位置超差。40 次激光断流后均恢复前进，中位耗时 0.376 秒。
 
-## M3 本机验收
+## 导航实验 · M3
 
 两张地图，4 个场景，160 个有效回合、80 对。A 的局部膨胀半径为 0.70 米，B 为 0.84 米。两组在同一场景同一种子下的导航参数只有这一项不同。每个场景每组 20 次。耗时为双方共同成功时的仿真秒数。
 
@@ -23,7 +23,7 @@
 
 ## 系统架构
 
-项目实际构建两个 ROS 2 包。nav_interfaces 定义服务，nav_task 编译任务管理器和网关。任务书中的 nav_core 是独立测试的纯 C++ 头文件库。scan_fault 与 nav_metrics 各自为一个 ROS 节点，在 gateway 进程内运行。场景由 tools/world.py 生成，实验编排和离线分析由 Python 脚本承担。
+项目实际构建两个 ROS 2 包。nav_interfaces 定义服务，nav_task 编译任务管理器和网关。nav_core 是独立测试的纯 C++ 头文件库。scan_fault 与 nav_metrics 各自为一个 ROS 节点，在 gateway 进程内运行。场景由 tools/world.py 生成，实验编排和离线分析由 Python 脚本承担。
 
 ```mermaid
 flowchart LR
@@ -79,7 +79,7 @@ NAV_REPORT=reports/m3 ./run python3 analysis/movie.py
 
 ## 首版与执行器基准
 
-[首版故障复盘](reports/postmortem_m1.md) 对应 reports 根目录的 M1.1 样本。M1.2 的开发集和 FIFO 记录在 reports/m1r。各阶段结果单独统计。
+[首版故障复盘](reports/postmortem_m1.md) 对应 reports 根目录的 M1.1 样本和复盘所需的场景清单。M1.2 的开发集和 FIFO 记录在 reports/m1r。各阶段结果单独统计。
 
 [20 次执行器测量](reports/perf_executor.csv)固定 60 秒输入，外部 Nav2 空闲，自研网关在同一进程运行，全部 60,000 帧匹配，零重复。下表为每组合 5 次测量的中位数。延迟包含入口处理和消息传递。
 

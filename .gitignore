@@ -20,3 +20,6 @@ __pycache__/
 *.db
 *.sqlite*
 .venv/
+reports/**/resource_samples.csv
+reports/**/resources.csv
+*.jsonl

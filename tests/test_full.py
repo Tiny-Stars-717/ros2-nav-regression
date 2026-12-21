@@ -93,3 +93,28 @@ def test_crossings():
         if not r.contact and r.sim_s >= 5.5:
             assert abs(tr.y.iloc[-1] - r.cart_y - r.cart_vy * r.duration_s) < 0.10
             assert r.trigger_s <= r.actual_trigger_s < r.trigger_s + 0.25
+
+
+def test_mission_events():
+    episodes = pd.read_csv(root / "episodes.csv").set_index("trace_id")
+    events = pd.read_csv(root / "events.csv")
+    assert set(events.trace_id) == set(episodes.index)
+    for key, flow in events.groupby("trace_id"):
+        row = episodes.loc[key]
+        assert flow.state.tolist() == [
+            "QUEUED", "WAIT_READY", "SENDING", "ACTIVE", "FINISHED"
+        ]
+        assert flow.seq.is_monotonic_increasing and flow.seq.is_unique
+        assert flow.id.eq(row.run_id).all()
+        assert flow.uuid.iloc[-2:].eq(row.goal_uuid).all()
+        assert flow.result.iloc[-1] == row.action_result
+
+
+def test_post_freeze_contracts():
+    checks = pd.read_csv("reports/contract_checks.csv")
+    assert checks.groupby("group").size().to_dict() == {"release": 8, "smoke": 2}
+    assert not checks.duplicated(["group", "run_id"]).any()
+    assert checks.status.eq("success").all() and checks.injection_ok.all()
+    faults = checks[checks.run_id.str.startswith("S4-")]
+    assert faults.scan_bag.eq(0).all() and faults.raw_bag.eq(faults.drops).all()
+    assert sorted(faults.drops) == [4, 5, 5]
